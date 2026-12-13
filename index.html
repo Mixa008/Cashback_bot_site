@@ -1,0 +1,288 @@
+<!doctype html>
+<!--
+  Одностраничный сайт о Telegram-боте для выбора кэшбэка. Готов для GitHub Pages.
+  Что заменить перед публикацией: найдите https://t.me/ВАШ_НИК (3 места) и впишите свой ник в Telegram.
+-->
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кэшбэк-бот для Telegram: категории всех банков на одной картинке</title>
+<meta name="description" content="Telegram-бот собирает категории кэшбэка из скриншотов банковских приложений, помогает выбрать выгодные и присылает шпаргалку: где и какой картой платить.">
+<meta name="theme-color" content="#0B1020">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Кэшбэк-бот для Telegram">
+<meta property="og:description" content="Категории кэшбэка из всех ваших банков на одной картинке: где и какой картой платить.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B1020'/%3E%3Ctext x='32' y='45' font-size='40' font-weight='800' text-anchor='middle' fill='%23FFB224' font-family='Arial,sans-serif'%3E%25%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/Unbounded.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/Onest.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Unbounded";src:url("assets/fonts/Unbounded.woff2") format("woff2");font-weight:200 900;font-display:swap}
+@font-face{font-family:"Onest";src:url("assets/fonts/Onest.woff2") format("woff2");font-weight:100 900;font-display:swap}
+
+:root{
+  --ink:#0B1020; --plate:#131A33; --bubble:#1B2442; --key:#26325C; --line:#1E2749;
+  --ivory:#F4EBD8; --gold:#FFB224; --mute:#8793B1; --soft:#D5DCEC;
+  --max:1120px; --gut:clamp(20px,5vw,48px);
+  --display:"Unbounded","Arial Black",system-ui,sans-serif;
+  --text:"Onest",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ink);color:var(--soft);font:400 18px/1.6 var(--text);text-rendering:optimizeLegibility}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+
+.wrap{max-width:var(--max);margin:0 auto;padding:0 var(--gut)}
+.block{padding-block:clamp(44px,7vw,88px)}
+h1,h2,h3{font-family:var(--display);color:var(--ivory);margin:0;letter-spacing:-.01em}
+h1{font-weight:800;font-size:clamp(1.8rem,4vw,2.75rem);line-height:1.14}
+h2{font-weight:700;font-size:clamp(1.45rem,3.2vw,2.1rem);line-height:1.2;margin-bottom:clamp(20px,3vw,32px)}
+h3{font-weight:600;font-size:1.06rem;line-height:1.3}
+p{margin:0 0 1em}
+.prose{max-width:62ch}
+
+/* шапка */
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:22px}
+.brand{font:700 1rem var(--display);color:var(--ivory);text-decoration:none}
+.top-link{font-size:.95rem;color:var(--mute);text-decoration:none}
+.top-link:hover{color:var(--ivory)}
+
+/* кнопки */
+.btn{display:inline-block;background:var(--gold);color:var(--ink);font:700 .95rem/1 var(--display);padding:17px 24px;border-radius:14px;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.link{color:var(--ivory);text-underline-offset:5px;text-decoration-thickness:1px}
+.link:hover{text-decoration-thickness:2px}
+
+/* первый экран */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,80px);align-items:center;padding-block:clamp(24px,5vw,64px) clamp(56px,8vw,104px)}
+.lead{font-size:clamp(1.05rem,1.6vw,1.22rem);margin:clamp(18px,2.4vw,26px) 0 clamp(24px,3vw,34px);max-width:52ch}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px}
+.note{margin:22px 0 0;font-size:.95rem;color:var(--mute);max-width:50ch}
+.hero-fig{margin:0;animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
+.plate{background:var(--plate);border-radius:28px;padding:clamp(10px,1.6vw,16px)}
+.plate img{border-radius:18px}
+.hero-fig figcaption{margin-top:12px;font-size:.9rem;color:var(--mute)}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+/* как это работает */
+.how{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(32px,6vw,80px);align-items:start}
+.steps{list-style:none;margin:0;padding:0;counter-reset:step;display:grid;gap:clamp(26px,3.6vw,40px)}
+.steps li{counter-increment:step;display:grid;grid-template-columns:clamp(44px,6vw,64px) minmax(0,1fr);gap:clamp(12px,2vw,22px)}
+.steps li::before{content:counter(step);font:800 clamp(2.3rem,5vw,3.2rem)/1 var(--display);color:var(--gold)}
+.steps p{margin:8px 0 0}
+.chat{position:sticky;top:24px;background:var(--plate);border-radius:24px;padding:16px;max-width:440px}
+.bubble{background:var(--bubble);border-radius:16px 16px 16px 4px;padding:13px 15px;font:400 .9rem/1.5 var(--text),"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";color:#E8EDF8}
+.bubble p{margin:0 0 .7em}
+.bubble p:last-child{margin:0}
+.keys{display:grid;gap:6px;margin-top:8px}
+.keys span{display:block;background:var(--key);border-radius:10px;padding:10px 12px;font:400 .84rem/1.35 var(--text),"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";color:#E8EDF8}
+.chat-cap{margin:12px 4px 0;font-size:.88rem;color:var(--mute)}
+
+/* возможности */
+.feats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(26px,3.4vw,40px) clamp(32px,6vw,80px);margin:0}
+.feats dt{font:600 1.02rem/1.3 var(--display);color:var(--ivory)}
+.feats dd{margin:8px 0 0;font-size:1rem}
+.banks{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:10px}
+.banks span{white-space:nowrap;font-weight:600}
+.b-sber{color:#2FBF4F}.b-alfa{color:#FF4B3E}.b-t{color:#FFDD2D}.b-ya{color:#F4F4F4}.b-ya i{color:#FF4B2B;font-style:normal}.b-vtb{color:#4C8DFF}
+
+/* вопросы */
+.faq{max-width:760px}
+.faq details{border-top:1px solid var(--line)}
+.faq details:last-child{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;padding:20px 40px 20px 0;position:relative;font:600 1rem/1.4 var(--display);color:var(--ivory)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:4px;top:50%;transform:translateY(-50%);font:600 1.4rem/1 var(--display);color:var(--gold)}
+.faq details[open] summary::after{content:"−"}
+.faq details p{margin:0 0 22px;max-width:60ch}
+
+/* призыв и подвал */
+.cta{max-width:640px}
+.cta p{margin-bottom:28px}
+.foot{padding-block:32px 56px;font-size:.88rem;color:var(--mute)}
+.foot p{max-width:70ch;margin:0 0 .7em}
+
+@media (max-width:900px){
+  .hero,.how{grid-template-columns:minmax(0,1fr)}
+  .hero-fig{max-width:520px}
+  .chat{position:static}
+}
+@media (max-width:640px){
+  body{font-size:17px}
+  .feats{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .hero-fig{animation:none}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#">Кэшбэк-бот</a>
+    <a class="top-link" href="https://t.me/ВАШ_НИК">Написать автору</a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <h1>Категории кэшбэка из всех банков — на одной картинке</h1>
+        <p class="lead">Telegram-бот собирает категории из скриншотов банковских приложений, помогает выбрать выгодные и присылает шпаргалку: где и какой картой платить.</p>
+        <div class="actions">
+          <a class="btn" href="https://t.me/ВАШ_НИК">Попасть в тест</a>
+          <a class="link" href="#how">Как это работает</a>
+        </div>
+        <p class="note">Бот работает в закрытом тесте. Чтобы попробовать, напишите автору — он пришлёт ссылку-приглашение.</p>
+      </div>
+      <figure class="hero-fig">
+        <div class="plate"><img src="assets/card-example.png" width="1080" height="1050" alt="Пример шпаргалки: список категорий кэшбэка с процентами и банками, лучший процент выделен золотистым цветом"></div>
+        <figcaption>Так выглядит шпаргалка, которую присылает бот</figcaption>
+      </figure>
+    </section>
+
+    <section class="block" id="why">
+      <h2>Зачем нужен бот</h2>
+      <div class="prose">
+        <p>Каждый месяц банки предлагают выбрать категории повышенного кэшбэка. У каждого банка своё приложение, своё оформление и свой срок: одни открывают выбор в конце месяца, другие — только первого числа.</p>
+        <p>Когда карт несколько, всё это не удержать в голове: в какой категории процент выше и какую карту доставать у кассы. Бот собирает категории в одном месте, показывает варианты рядом и присылает итог картинкой, которую можно сохранить в телефон.</p>
+        <p>Например, на АЗС у одного банка 10%, у другого 5%. Бот покажет оба варианта рядом и подсветит лучший.</p>
+      </div>
+    </section>
+
+    <section class="block" id="how">
+      <h2>Как это работает</h2>
+      <div class="how">
+        <ol class="steps">
+          <li>
+            <div>
+              <h3>Пришлите скриншот</h3>
+              <p>Откройте приложение банка, сделайте скриншот страницы с категориями и отправьте боту. Скриншоты присылайте по одному.</p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h3>Бот распознаёт категории</h3>
+              <p>Выберите банк кнопкой, и бот прочитает категории и проценты и добавит их в общую таблицу. Если что-то прочитано неверно, поправьте вручную.</p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h3>Отметьте нужные</h3>
+              <p>Категории всех банков идут одним списком, одинаковые стоят рядом. Нажмите на те, которые хотите выбрать, — галочка появится сразу.</p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h3>Получите шпаргалку</h3>
+              <p>Бот пришлёт картинку: категория, процент, банк и владелец карты. Сохраните её в телефон и смотрите у кассы. Сами категории в приложениях банков выбираете вы — бот только напоминает об этом.</p>
+            </div>
+          </li>
+        </ol>
+
+        <div>
+          <div class="chat" role="img" aria-label="Пример сообщения бота со списком категорий и кнопками для выбора">
+            <div class="bubble">
+              <p>📋 Категории на Декабрь 2026<br>Отметьте нужные: все категории ниже, листайте чат вниз — в конце кнопка «Готово».</p>
+              <p>🟡 Т-Банк · Анна: выбрано 2 из 3<br>🟢 Сбер · Олег: выбрано 0<br>🟥 Альфа-Банк · Олег: выбрано 0</p>
+              <p>⚠️ Не забудьте выбрать отмеченные категории в приложении банка!</p>
+            </div>
+            <div class="keys">
+              <span>✅ 7% Супермаркеты · 🟡 Т-Банк · Анна</span>
+              <span>⬜ 5% Супермаркеты · 🟢 Сбер · Олег</span>
+              <span>✅ 10% АЗС · 🟡 Т-Банк · Анна</span>
+              <span>⬜ 5% АЗС · 🟥 Альфа-Банк · Олег</span>
+            </div>
+          </div>
+          <p class="chat-cap">Выбор категорий в чате: все кнопки сразу, без перелистывания.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="features">
+      <h2>Что умеет бот</h2>
+      <dl class="feats">
+        <div>
+          <dt>Работает с любыми банками</dt>
+          <dd>Бот читает текст скриншота, поэтому оформление приложения не важно. У популярных банков названия окрашены в фирменные цвета.
+            <span class="banks"><span class="b-sber">Сбер</span><span class="b-alfa">Альфа-Банк</span><span class="b-t">Т-Банк</span><span class="b-ya"><i>Я</i>ндекс Банк</span><span class="b-vtb">ВТБ</span></span>
+          </dd>
+        </div>
+        <div>
+          <dt>Общая таблица для семьи</dt>
+          <dd>Пригласите близких по ссылке: каждый загружает свои банки, а шпаргалка собирает категории всех карт и показывает, чья карта где выгоднее.</dd>
+        </div>
+        <div>
+          <dt>Одинаковые категории рядом</dt>
+          <dd>Если АЗС выбрана в нескольких банках, на картинке будет несколько строк с процентом и банком. Лучший процент выделен цветом шрифта.</dd>
+        </div>
+        <div>
+          <dt>Нужное — на первой картинке</dt>
+          <dd>Супермаркеты, продукты, АЗС, аптеки, все покупки, рестораны, фастфуд и цветы идут первыми. Если категорий много, бот делит их на несколько картинок, не больше десяти на каждой.</dd>
+        </div>
+        <div>
+          <dt>Ручная правка</dt>
+          <dd>Распознали неверно? Кнопка «Неверно — исправить» позволяет изменить процент или название, удалить категорию или добавить свою.</dd>
+        </div>
+        <div>
+          <dt>Напоминания</dt>
+          <dd>Бот напишет за два дня и за день до конца месяца и первого числа: пора выбирать категории. Напоминания можно отключить.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="block" id="privacy">
+      <h2>Что с вашими данными</h2>
+      <div class="prose">
+        <p>Скриншоты бот не сохраняет: картинка уходит на распознавание, а сообщение со скриншотом удаляется из чата через полминуты — за это время можно сверить результат с приложением.</p>
+        <p>Хранятся только имя, ID в Telegram и распознанные категории с процентами. Всё это удаляется командой /deleteme.</p>
+        <p>Для распознавания картинка передаётся в сервис Google Gemini. Не присылайте скриншоты с номерами карт и балансом: боту нужны только категории и проценты.</p>
+      </div>
+    </section>
+
+    <section class="block" id="faq">
+      <h2>Вопросы и ответы</h2>
+      <div class="faq">
+        <details>
+          <summary>Как попасть в тест?</summary>
+          <p>Напишите автору в Telegram. Он пришлёт ссылку-приглашение, и вы сможете начать с первого скриншота.</p>
+        </details>
+        <details>
+          <summary>Бот сам выберет категории в моём банке?</summary>
+          <p>Нет. Категории в приложениях банков выбираете вы. Бот помогает решить, какие выбрать, и напоминает про это.</p>
+        </details>
+        <details>
+          <summary>Нужно ли подключать банк или передавать пароли?</summary>
+          <p>Нет. Бот работает только со скриншотами. Ничего подключать не нужно, доступ к банку и пароли боту не нужны.</p>
+        </details>
+        <details>
+          <summary>Какие банки поддерживаются?</summary>
+          <p>Любые, где категории можно открыть на экране телефона. Бот читает текст со скриншота и не привязан к конкретному приложению.</p>
+        </details>
+        <details>
+          <summary>Как пользоваться вдвоём или всей семьёй?</summary>
+          <p>Отправьте боту команду /invite и перешлите ссылку близким. Все, кто перейдёт по ней, попадут в общую таблицу и получат одну и ту же шпаргалку.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="block" id="start">
+      <div class="cta">
+        <h2>Хотите попробовать?</h2>
+        <p>Бот работает в закрытом тесте. Напишите автору в Telegram — вы получите ссылку-приглашение.</p>
+        <a class="btn" href="https://t.me/ВАШ_НИК">Написать автору</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Бот — независимый проект, он не связан с банками. Названия банков и их цвета использованы только для обозначения. Бот не даёт финансовых рекомендаций: условия кэшбэка всегда проверяйте в приложении своего банка.</p>
+    <p>Шрифты Unbounded и Onest распространяются по лицензии SIL Open Font License (см. assets/fonts).</p>
+  </footer>
+</div>
+
+</body>
+</html>
